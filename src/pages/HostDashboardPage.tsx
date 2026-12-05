@@ -8,7 +8,6 @@ import {
   Eye,
   Layers,
   Lock,
-  Plus,
   PlusCircle,
   RefreshCw,
   ShieldCheck,
@@ -63,7 +62,7 @@ export function HostDashboardPage() {
   const [slotMsg, setSlotMsg] = useState('');
   const [slotSubmitting, setSlotSubmitting] = useState(false);
 
-  // Category creation state (shared by Categories tab & Quick Modal)
+  // Category creation state (Categories management tab)
   const [catNameZh, setCatNameZh] = useState('');
   const [catNameEn, setCatNameEn] = useState('');
   const [catSlug, setCatSlug] = useState('');
@@ -72,7 +71,6 @@ export function HostDashboardPage() {
   const [catSubmitting, setCatSubmitting] = useState(false);
   const [catMsg, setCatMsg] = useState('');
   const [catError, setCatError] = useState('');
-  const [quickCatModalOpen, setQuickCatModalOpen] = useState(false);
   const [proofPreviewExp, setProofPreviewExp] = useState<HostExperienceSummary | null>(null);
 
   // Create experience state
@@ -193,7 +191,7 @@ export function HostDashboardPage() {
     }
   };
 
-  const submitNewCategory = async (selectForExpForm: boolean) => {
+  const submitNewCategory = async () => {
     setCatSubmitting(true);
     setCatError('');
     setCatMsg('');
@@ -214,10 +212,6 @@ export function HostDashboardPage() {
           ? `已新增门类：${res.category.name_zh}（${res.category.slug}），首页筛选栏与发布下拉框已同步更新。`
           : `Added category "${res.category.name_en}" (${res.category.slug}). Synced with homepage & form.`
       );
-      if (selectForExpForm) {
-        setExpForm((prev) => ({ ...prev, category: res.category.slug }));
-        setQuickCatModalOpen(false);
-      }
     } catch (err) {
       const e2 = err as Error & { errorEn?: string };
       setCatError(lang === 'zh' ? e2.message : e2.errorEn || e2.message);
@@ -873,7 +867,7 @@ export function HostDashboardPage() {
           </div>
         )}
 
-        {/* TAB 3: Add New Experience (with "+ 新建门类" quick button) */}
+        {/* TAB 3: Add New Experience */}
         {activeTab === 'create' && (
           <section className="rounded-3xl border border-[#EBEBEB] bg-white p-6 shadow-xs">
             <h2 className="font-editorial text-xl font-semibold text-[#222222]">
@@ -899,24 +893,9 @@ export function HostDashboardPage() {
 
             <form onSubmit={handleCreateExp} className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <div className="mb-1 flex items-center justify-between">
-                  <label className="text-xs font-semibold">
-                    {lang === 'zh' ? '非遗门类' : 'Category'}
-                  </label>
-                  <button
-                    type="button"
-                    data-testid="quick-new-category-btn"
-                    onClick={() => {
-                      setCatError('');
-                      setCatMsg('');
-                      setQuickCatModalOpen(true);
-                    }}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#EEF4F3] px-2.5 py-0.5 text-[11px] font-semibold text-[#1F4E4A] transition-colors hover:bg-[#1F4E4A] hover:text-white"
-                  >
-                    <Plus className="h-3 w-3" />
-                    {lang === 'zh' ? '新建门类' : 'New Category'}
-                  </button>
-                </div>
+                <label className="mb-1 block text-xs font-semibold">
+                  {lang === 'zh' ? '非遗门类' : 'Category'}
+                </label>
                 <div className="flex items-center gap-2.5">
                   <select
                     data-testid="create-exp-category-select"
@@ -1252,7 +1231,7 @@ export function HostDashboardPage() {
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  submitNewCategory(false);
+                  submitNewCategory();
                 }}
                 className="mt-5 space-y-5"
               >
@@ -1352,65 +1331,6 @@ export function HostDashboardPage() {
           </div>
         )}
       </main>
-
-      {/* Quick "+ 新建门类" Modal from Create Experience Form */}
-      {quickCatModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-          <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl">
-            <div className="flex items-start justify-between border-b border-[#EBEBEB] pb-3.5">
-              <div>
-                <h3 className="font-editorial text-xl font-semibold text-[#222222]">
-                  {lang === 'zh' ? '快捷新建非遗门类' : 'Quick Create Category'}
-                </h3>
-                <p className="mt-0.5 text-xs text-[#717171]">
-                  {lang === 'zh'
-                    ? '创建后将自动选中为当前体验门类，并同步展示于首页筛选栏。'
-                    : 'Automatically selected for your new experience and synced to homepage.'}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setQuickCatModalOpen(false)}
-                className="rounded-full border border-[#EBEBEB] p-1.5 text-[#717171] hover:text-[#222222]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                submitNewCategory(true);
-              }}
-              className="mt-4 space-y-5"
-            >
-              {renderCategoryFormFields('cat-modal')}
-
-              <div className="flex justify-end gap-2.5 border-t border-[#EBEBEB] pt-4">
-                <button
-                  type="button"
-                  onClick={() => setQuickCatModalOpen(false)}
-                  className="rounded-xl border border-[#DDDDDD] px-4 py-2.5 text-xs font-semibold text-[#222222] hover:bg-[#F7F7F7]"
-                >
-                  {lang === 'zh' ? '取消' : 'Cancel'}
-                </button>
-                <button
-                  type="submit"
-                  disabled={catSubmitting}
-                  data-testid="cat-modal-submit"
-                  className="rounded-xl bg-[#A62C2B] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#8C2221] disabled:opacity-60"
-                >
-                  {catSubmitting
-                    ? '...'
-                    : lang === 'zh'
-                      ? '创建并选中门类'
-                      : 'Create & Select'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
 
       {/* Certificate Proof Preview Modal (Admin Only) */}
       {proofPreviewExp && (
