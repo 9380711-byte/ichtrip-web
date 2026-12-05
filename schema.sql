@@ -73,6 +73,7 @@ CREATE TABLE IF NOT EXISTS experience_slots (
   start_time TEXT NOT NULL,
   end_time TEXT NOT NULL,
   capacity INTEGER NOT NULL CHECK (capacity > 0),
+  remaining_capacity INTEGER GENERATED ALWAYS AS (capacity - booked_count) VIRTUAL CHECK (remaining_capacity >= 0),
   booked_count INTEGER NOT NULL DEFAULT 0 CHECK (booked_count >= 0),
   status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'closed')),
   UNIQUE(experience_id, slot_date, start_time)

@@ -1,11 +1,5 @@
 -- ICH Trip (非遗造物行) Seed Data: 6 Representative Chinese ICH Experiences + 14-Day Slots + Reviews + Sample Bookings
 
-DELETE FROM bookings;
-DELETE FROM reviews;
-DELETE FROM experience_slots;
-DELETE FROM experiences;
-DELETE FROM categories;
-
 INSERT INTO categories (slug, name_zh, name_en, icon_name, sort_order) VALUES
   ('traditional-craftsmanship', '传统技艺', 'Traditional Craftsmanship', 'Hammer', 10),
   ('traditional-fine-arts', '传统美术', 'Traditional Fine Arts', 'Palette', 20),

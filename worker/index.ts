@@ -132,6 +132,12 @@ function formatExperience(row: ExperienceRow) {
   };
 }
 
+function normalizeSlug(value: string, limit: number): string {
+  return value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-')
+    .slice(0, limit).replace(/^-+|-+$/g, '');
+}
+
 function generateId(prefix: string): string {
   const rand = crypto.randomUUID().replace(/-/g, '').slice(0, 10);
   return `${prefix}_${rand}`;
@@ -325,9 +331,13 @@ async function handleCreateBooking(request: Request, env: Env): Promise<Response
   const slotId = String(body.slot_id || '').trim();
   const guestName = String(body.guest_name || '').trim();
   const guestContact = String(body.guest_contact || '').trim();
-  const adults = Math.max(1, Math.floor(Number(body.adults || 1)));
-  const children = Math.max(0, Math.floor(Number(body.children || 0)));
+  const adults = body.adults ?? 1;
+  const children = body.children ?? 0;
   const totalGuests = adults + children;
+  if (!Number.isSafeInteger(adults) || adults < 1 || !Number.isSafeInteger(children) ||
+      children < 0 || !Number.isSafeInteger(totalGuests)) {
+    return errorResponse('Invalid guest counts', '人数必须为有效整数', 400);
+  }
   const specialRequests = String(body.special_requests || '').trim().slice(0, 500);
 
   if (!experienceId || !slotId || !guestName || !guestContact) {
@@ -354,26 +364,15 @@ async function handleCreateBooking(request: Request, env: Env): Promise<Response
     return errorResponse('Experience not found', '体验项目不存在', 404);
   }
 
-  // Atomic quota reservation: only succeeds if slot is open and has enough capacity
-  const updateRes = await env.DB.prepare(
+  const reserve = env.DB.prepare(
     `UPDATE experience_slots
      SET booked_count = booked_count + ?1
      WHERE id = ?2
        AND experience_id = ?3
        AND status = 'open'
-       AND (capacity - booked_count) >= ?1`
+       AND slot_date >= date('now') AND remaining_capacity >= ?1`
   )
-    .bind(totalGuests, slotId, experienceId)
-    .run();
-
-  if (!updateRes.meta || updateRes.meta.changes !== 1) {
-    return errorResponse(
-      'Sorry, this time slot does not have enough remaining spots.',
-      '抱歉，该场次剩余名额不足，请选择其他场次或减少人数。',
-      409
-    );
-  }
-
+    .bind(totalGuests, slotId, experienceId);
   const unitPrice = expRow.price_cny;
   const insuranceFee = expRow.insurance_fee_cny * totalGuests;
   // Children under 12 enjoy 80% tuition rate
@@ -383,13 +382,12 @@ async function handleCreateBooking(request: Request, env: Env): Promise<Response
   const bookingId = generateId('bkg');
   const bookingCode = generateBookingCode();
 
-  try {
-    await env.DB.prepare(
+  const insert = env.DB.prepare(
       `INSERT INTO bookings (
         id, booking_code, experience_id, slot_id, guest_name, guest_contact,
         adults, children, total_guests, unit_price_cny, insurance_fee_cny,
         total_price_cny, special_requests, status
-      ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, 'confirmed')`
+      ) SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, 'confirmed' WHERE changes() = 1`
     )
       .bind(
         bookingId,
@@ -405,18 +403,14 @@ async function handleCreateBooking(request: Request, env: Env): Promise<Response
         insuranceFee,
         totalPrice,
         specialRequests
-      )
-      .run();
-  } catch (err) {
-    // Compensate slot inventory if insert fails
-    await env.DB.prepare(
-      `UPDATE experience_slots
-       SET booked_count = MAX(0, booked_count - ?1)
-       WHERE id = ?2`
-    )
-      .bind(totalGuests, slotId)
-      .run();
-    throw err;
+      );
+  const [updateRes] = await env.DB.batch([reserve, insert]);
+  if (updateRes.meta.changes !== 1) {
+    return errorResponse(
+      'Sorry, this time slot does not have enough remaining spots.',
+      '抱歉，该场次剩余名额不足，请选择其他场次或减少人数。',
+      409
+    );
   }
 
   const updatedSlot = await env.DB.prepare(
@@ -527,33 +521,30 @@ async function handleHostUpdateBookingStatus(
     return jsonResponse({ ok: true, status: nextStatus });
   }
 
-  if (existing.status !== 'cancelled' && nextStatus === 'cancelled') {
-    await env.DB.prepare(
-      'UPDATE experience_slots SET booked_count = MAX(0, booked_count - ?) WHERE id = ?'
-    )
-      .bind(existing.total_guests, existing.slot_id)
-      .run();
-  } else if (existing.status === 'cancelled' && nextStatus !== 'cancelled') {
-    const reserve = await env.DB.prepare(
-      `UPDATE experience_slots
-       SET booked_count = booked_count + ?1
-       WHERE id = ?2 AND (capacity - booked_count) >= ?1`
-    )
-      .bind(existing.total_guests, existing.slot_id)
-      .run();
-    if (!reserve.meta || reserve.meta.changes !== 1) {
-      return errorResponse(
-        'Cannot reactivate booking: slot capacity is full.',
-        '无法恢复订单：该场次名额已满。',
-        409
-      );
+  const cancelling = nextStatus === 'cancelled';
+  const changesInventory = cancelling || existing.status === 'cancelled';
+  const statements: D1PreparedStatement[] = [];
+  if (changesInventory) {
+    const guard = cancelling ? 'booked_count >= ?1' : "remaining_capacity >= ?1 AND status = 'open'";
+    statements.push(env.DB.prepare(
+      `UPDATE experience_slots SET booked_count = booked_count + ?2
+       WHERE id = ?3 AND ${guard}
+       AND EXISTS (SELECT 1 FROM bookings WHERE id = ?4 AND status = ?5)`
+    ).bind(existing.total_guests, cancelling ? -existing.total_guests : existing.total_guests,
+      existing.slot_id, bookingId, existing.status));
+  }
+  statements.push(env.DB.prepare(
+    `UPDATE bookings SET status = ? WHERE id = ? AND status = ?
+     ${changesInventory ? 'AND changes() = 1' : ''}`
+  ).bind(nextStatus, bookingId, existing.status));
+  const results = await env.DB.batch(statements);
+  if (!results[results.length - 1].meta.changes) {
+    const current = await env.DB.prepare('SELECT status FROM bookings WHERE id = ?')
+      .bind(bookingId).first<{ status: string }>();
+    if (current?.status !== nextStatus) {
+      return errorResponse('Booking status or availability changed', '订单状态或剩余名额已变更', 409);
     }
   }
-
-  await env.DB.prepare('UPDATE bookings SET status = ? WHERE id = ?')
-    .bind(nextStatus, bookingId)
-    .run();
-
   return jsonResponse({ ok: true, id: bookingId, status: nextStatus });
 }
 
@@ -600,12 +591,8 @@ async function handleHostCreateExperience(request: Request, env: Env): Promise<R
   }
 
   const id = generateId('exp');
-  const baseSlug = String(body.title_en)
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)/g, '')
-    .slice(0, 48);
-  const slug = `${baseSlug || 'ich-experience'}-${id.slice(-4)}`;
+  const baseSlug = normalizeSlug(String(body.title_en), 48);
+  const slug = `${baseSlug || 'ich-experience'}-${id.slice(4)}`;
 
   const defaultImages = [
     'https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=1200&q=80',
@@ -925,11 +912,7 @@ async function handleHostCreateCategory(request: Request, env: Env): Promise<Res
     );
   }
 
-  const rawSlugInput = String(body.slug || nameEn)
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)/g, '')
-    .slice(0, 40);
+  const rawSlugInput = normalizeSlug(String(body.slug || nameEn), 40);
 
   let slug = rawSlugInput || `cat-${crypto.randomUUID().slice(0, 6)}`;
 
