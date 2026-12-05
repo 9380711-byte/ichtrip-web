@@ -1,0 +1,31 @@
+{
+  "name": "ichtrip-web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "npx wrangler dev --local",
+    "db:init:local": "npx wrangler d1 execute ichtrip-db --local --file=./schema.sql && npx wrangler d1 execute ichtrip-db --local --file=./seed.sql",
+    "db:reset:local": "npx wrangler d1 execute ichtrip-db --local --command=\"DROP TABLE IF EXISTS bookings; DROP TABLE IF EXISTS reviews; DROP TABLE IF EXISTS experience_slots; DROP TABLE IF EXISTS experiences; DROP TABLE IF EXISTS categories;\" && npx wrangler d1 execute ichtrip-db --local --file=./schema.sql && npx wrangler d1 execute ichtrip-db --local --file=./seed.sql",
+    "typecheck": "tsc -b"
+  },
+  "dependencies": {
+    "lucide-react": "^0.469.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router-dom": "^7.1.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250124.0",
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7",
+    "wrangler": "^3.105.0"
+  }
+}
