@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Calendar,
-  Compass,
   MapPin,
   Minus,
   Plus,
@@ -90,19 +89,9 @@ export function Navbar({ searchState, onSearch, compact = false }: NavbarProps) 
           <Link
             to="/"
             className="flex shrink-0 items-center gap-2.5 group focus:outline-none"
-            aria-label="ICH Trip Home"
+            aria-label="IchTrip home"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#A62C2B] text-white shadow-sm transition-transform group-hover:scale-105">
-              <Compass className="h-5 w-5" strokeWidth={1.8} />
-            </div>
-            <div className="flex flex-col leading-none">
-              <span className="font-editorial text-lg font-semibold tracking-tight text-[#222222]">
-                {t.brandName}
-              </span>
-              <span className="text-[11px] font-medium tracking-wider text-[#717171]">
-                {t.brandTag}
-              </span>
-            </div>
+            <img src="/logo-horizontal.png" alt="IchTrip" width="548" height="144" className="h-9 w-auto" />
           </Link>
 
           {/* Desktop Airbnb-style Search Pill */}
