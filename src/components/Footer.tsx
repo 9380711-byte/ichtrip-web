@@ -4,7 +4,7 @@ import { ApplyButton } from './ApplyButton';
 const information = {
   'How It Works': 'Choose a workshop to see what you’ll make, who will teach you and where to meet. Pick an available session, select your group size and enter your contact details. Keep the booking reference shown after you reserve.',
   'Cancellation Policy': 'If your plans change, ask the workshop team to review your booking. Include your booking reference and session date. Your reservation remains active until the team confirms the cancellation.',
-  'Contact Concierge': 'For help with an upcoming reservation, include your question in the special requests field when you book. Add your preferred contact details so the workshop team can reply about access, materials or meeting arrangements.',
+  'Contact Concierge': 'Email our concierge with questions about a workshop or an upcoming visit. If you’ve already booked, please include your booking reference.',
   'Curation Standards': 'We look for a clear connection between the artisan, the craft and the place where it is practiced. A workshop should explain what guests will make, how the artisan will guide them and what group size the studio can comfortably welcome.',
   'About IchTrip': 'IchTrip brings travelers into the studios where China’s living craft traditions are practiced. Each experience centers on time with an artisan and the chance to learn through making.',
   'Terms & Privacy': 'Please review the session details and price before reserving, and provide contact information you have permission to share. The team uses booking details to arrange visits and host application details to assess workshops and follow up with applicants.',
@@ -56,6 +56,13 @@ export function Footer() {
         className="fixed inset-0 m-auto max-h-[85dvh] w-[min(92vw,28rem)] rounded-2xl bg-[#FAF8F5] p-6 text-[#1C1917] shadow-xl backdrop:bg-black/40">
         <h2 id={headingId} className="font-editorial text-2xl">{topic}</h2>
         <p className="my-5 text-sm leading-relaxed">{information[topic]}</p>
+        {topic === 'Contact Concierge' && (
+          <p className="mb-5">
+            <a href="mailto:hello@ichtrip.com" className="font-medium text-[#9E2A2B] underline underline-offset-4">
+              hello@ichtrip.com
+            </a>
+          </p>
+        )}
         <form method="dialog">
           <button className="rounded-full bg-[#9E2A2B] px-5 py-2 text-sm font-medium text-white">Close</button>
         </form>
