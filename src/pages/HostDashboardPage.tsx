@@ -20,6 +20,8 @@ import { useI18n } from '../i18n/context';
 import { DEFAULT_CATEGORIES } from '../i18n/translations';
 import {
   batchGenerateHostSlots,
+  clearHostToken,
+  verifyHostToken,
   createHostCategory,
   createHostExperience,
   deleteHostCategory,
@@ -36,6 +38,54 @@ import type { BookingRecord, CategoryItem, HostExperienceSummary } from '../type
 type TabKey = 'bookings' | 'slots' | 'create' | 'categories';
 
 export function HostDashboardPage() {
+  const { lang } = useI18n();
+  const zh = lang === 'zh';
+  const [authenticated, setAuthenticated] = useState(false);
+  const [password, setPassword] = useState('');
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => () => clearHostToken(), []);
+  if (authenticated) return <HostDashboard onLogout={() => {
+    clearHostToken();
+    setAuthenticated(false);
+  }} />;
+
+  async function login(event: React.FormEvent) {
+    event.preventDefault();
+    setPending(true);
+    setError('');
+    try {
+      await verifyHostToken(password);
+      setPassword('');
+      setAuthenticated(true);
+    } catch (err) {
+      const failure = err as Error & { errorEn?: string };
+      setError((zh ? failure.message : failure.errorEn) || failure.message);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return <div className="min-h-screen bg-[#F7F7F7]">
+    <Navbar compact />
+    <main className="mx-auto max-w-md px-5 py-16">
+      <form onSubmit={login} className="space-y-4 rounded-2xl bg-white p-7 shadow-sm">
+        <h1 className="font-editorial text-2xl">{zh ? '后台管理登录' : 'Host sign in'}</h1>
+        <label className="block">{zh ? '管理员口令' : 'Admin token'}
+          <input type="password" required autoComplete="current-password" value={password}
+            onChange={e => setPassword(e.target.value)} className="mt-2 w-full rounded-lg border p-3" />
+        </label>
+        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+        <button disabled={pending} className="rounded-lg bg-[#1F4E4A] px-5 py-2 text-white">
+          {zh ? '登录' : 'Sign in'}
+        </button>
+      </form>
+    </main>
+  </div>;
+}
+
+function HostDashboard({ onLogout }: { onLogout: () => void }) {
   const { lang, t, formatPrice, formatBothPrices, pick } = useI18n();
   const [activeTab, setActiveTab] = useState<TabKey>('bookings');
 
@@ -407,6 +457,9 @@ export function HostDashboardPage() {
           </div>
 
           <div className="flex flex-wrap gap-2">
+            <button onClick={onLogout} className="rounded-lg border px-3 py-2 text-sm">
+              {lang === 'zh' ? '退出登录' : 'Sign out'}
+            </button>
             {[
               { key: 'bookings' as const, label: t.hostTabBookings, icon: ClipboardList },
               { key: 'slots' as const, label: t.hostTabSlots, icon: CalendarPlus },

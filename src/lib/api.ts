@@ -8,13 +8,27 @@ import type {
   Review,
 } from '../types';
 
+let hostToken = '';
+
+export function clearHostToken() {
+  hostToken = '';
+}
+
+export async function verifyHostToken(token: string) {
+  await requestJson('/api/host/session', { headers: { Authorization: `Bearer ${token}` } });
+  hostToken = token;
+}
+
 async function requestJson<T>(input: string, init?: RequestInit): Promise<T> {
+  const headers = new Headers(init?.headers);
+  headers.set('Content-Type', 'application/json');
+  if (input.startsWith('/api/host/') && hostToken && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${hostToken}`);
+  }
   const res = await fetch(input, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(init?.headers || {}),
-    },
     ...init,
+    headers,
+    redirect: 'error',
   });
 
   const data = await res.json().catch(() => ({}));

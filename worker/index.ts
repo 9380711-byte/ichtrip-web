@@ -1,4 +1,5 @@
 export interface Env {
+  HOST_ADMIN_TOKEN?: string;
   DB: D1Database;
   ASSETS: Fetcher;
 }
@@ -991,6 +992,21 @@ export default {
 
     if (pathname.startsWith('/api/')) {
       try {
+        if (pathname.startsWith('/api/host/')) {
+          if (!env.HOST_ADMIN_TOKEN?.trim()) {
+            return errorResponse('Admin access is not configured', '后台管理口令尚未配置', 503);
+          }
+          const provided = request.headers.get('Authorization') || '';
+          const encoder = new TextEncoder();
+          const expected = encoder.encode(`Bearer ${env.HOST_ADMIN_TOKEN}`);
+          const actual = encoder.encode(provided);
+          if (actual.length !== expected.length || !crypto.subtle.timingSafeEqual(actual, expected)) {
+            return errorResponse('Invalid admin token', '管理员口令无效', 401);
+          }
+          if (pathname === '/api/host/session' && method === 'GET') {
+            return jsonResponse({ ok: true });
+          }
+        }
         if (method === 'GET' && pathname === '/api/health') {
           return jsonResponse({ ok: true, service: 'ichtrip-worker' });
         }
