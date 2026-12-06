@@ -1,3 +1,4 @@
+import { Applications } from '../components/Applications';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -35,7 +36,7 @@ import { AVAILABLE_CATEGORY_ICONS, getCategoryIcon } from '../lib/categoryIcons'
 import { getVerificationBadgeInfo } from '../lib/verificationBadge';
 import type { BookingRecord, CategoryItem, HostExperienceSummary } from '../types';
 
-type TabKey = 'bookings' | 'slots' | 'create' | 'categories';
+type TabKey = 'bookings' | 'slots' | 'create' | 'categories' | 'applications';
 
 export function HostDashboardPage() {
   const { lang } = useI18n();
@@ -461,6 +462,7 @@ function HostDashboard({ onLogout }: { onLogout: () => void }) {
               {lang === 'zh' ? '退出登录' : 'Sign out'}
             </button>
             {[
+              { key: 'applications' as const, label: 'Host Applications', icon: ClipboardList },
               { key: 'bookings' as const, label: t.hostTabBookings, icon: ClipboardList },
               { key: 'slots' as const, label: t.hostTabSlots, icon: CalendarPlus },
               { key: 'create' as const, label: t.hostTabCreate, icon: PlusCircle },
@@ -496,6 +498,7 @@ function HostDashboard({ onLogout }: { onLogout: () => void }) {
         </div>
 
         {/* TAB 1: Bookings Ledger */}
+        {activeTab === 'applications' && <Applications />}
         {activeTab === 'bookings' && (
           <section className="rounded-3xl border border-[#EBEBEB] bg-white p-5 shadow-xs sm:p-6">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#F0F0F0] pb-4">

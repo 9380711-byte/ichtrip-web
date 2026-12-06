@@ -252,9 +252,9 @@ export function ExperienceDetailPage() {
                   </div>
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-[#717171]">
                     <span>
-                      {t.studioLabel}：{pick(experience.studio_name_zh, experience.studio_name_en)}
+                      {t.studioLabel}: {pick(experience.studio_name_zh, experience.studio_name_en)}
                     </span>
-                    {experience.heritage_project_name && (
+                    {experience.heritage_project_name && !/\p{Script=Han}/u.test(experience.heritage_project_name) && (
                       <span>
                         · {lang === 'zh' ? '非遗项目：' : 'Project: '}
                         {experience.heritage_project_name}
@@ -385,7 +385,7 @@ export function ExperienceDetailPage() {
                     </p>
                     <div className="mt-4 flex items-center justify-between border-t border-[#F4F4F4] pt-3 text-xs">
                       <div>
-                        <div className="font-semibold text-[#222222]">{rev.author_name}</div>
+                        <div className="font-semibold text-[#222222]">{/\p{Script=Han}/u.test(rev.author_name) ? 'Guest' : rev.author_name}</div>
                         <div className="text-[#717171]">
                           {pick(rev.author_origin_zh, rev.author_origin_en)}
                         </div>

@@ -1,14 +1,13 @@
+import { ApplyButton } from './ApplyButton';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Calendar,
   Compass,
-  Globe,
   MapPin,
   Minus,
   Plus,
   Search,
-  Sparkles,
   Users,
   X,
 } from 'lucide-react';
@@ -28,7 +27,7 @@ interface NavbarProps {
 }
 
 export function Navbar({ searchState, onSearch, compact = false }: NavbarProps) {
-  const { lang, toggleLang, currency, toggleCurrency, t } = useI18n();
+  const { lang, currency, toggleCurrency, t } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -337,38 +336,7 @@ export function Navbar({ searchState, onSearch, compact = false }: NavbarProps) 
               {currency === 'CNY' ? '¥ CNY' : '$ USD'}
             </button>
 
-            <button
-              type="button"
-              onClick={toggleLang}
-              data-testid="lang-toggle"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#EBEBEB] bg-white px-3 py-1.5 text-xs font-semibold text-[#222222] transition-colors hover:bg-[#F7F7F7]"
-            >
-              <Globe className="h-3.5 w-3.5 text-[#1F4E4A]" />
-              <span>{lang === 'zh' ? 'EN' : '中文'}</span>
-            </button>
-
-            <Link
-              to={location.pathname === '/host' ? '/' : '/host'}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                location.pathname === '/host'
-                  ? 'bg-[#1F4E4A] text-white'
-                  : 'bg-[#F7F7F7] text-[#222222] hover:bg-[#EBEBEB]'
-              }`}
-            >
-              <Sparkles className="h-3.5 w-3.5 text-[#A62C2B]" />
-              <span className="hidden sm:inline">
-                {location.pathname === '/host' ? t.navExplore : t.navBecomeHost}
-              </span>
-              <span className="sm:hidden">
-                {location.pathname === '/host'
-                  ? lang === 'zh'
-                    ? '首页'
-                    : 'Home'
-                  : lang === 'zh'
-                    ? '达人后台'
-                    : 'Host'}
-              </span>
-            </Link>
+            {location.pathname === '/host' ? <Link to="/">{t.navExplore}</Link> : <ApplyButton />}
           </div>
         </div>
 

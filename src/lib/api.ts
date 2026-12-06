@@ -15,11 +15,12 @@ export function clearHostToken() {
 }
 
 export async function verifyHostToken(token: string) {
+  token = token.trim();
   await requestJson('/api/host/session', { headers: { Authorization: `Bearer ${token}` } });
   hostToken = token;
 }
 
-async function requestJson<T>(input: string, init?: RequestInit): Promise<T> {
+export async function requestJson<T>(input: string, init?: RequestInit): Promise<T> {
   const headers = new Headers(init?.headers);
   headers.set('Content-Type', 'application/json');
   if (input.startsWith('/api/host/') && hostToken && !headers.has('Authorization')) {
@@ -34,7 +35,6 @@ async function requestJson<T>(input: string, init?: RequestInit): Promise<T> {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const msg =
-      (data as { error_zh?: string; error?: string }).error_zh ||
       (data as { error?: string }).error ||
       `Request failed (${res.status})`;
     const err = new Error(msg) as Error & { errorEn?: string; status?: number };

@@ -1,9 +1,10 @@
+import { ApplyButton } from './ApplyButton';
 import { Link } from 'react-router-dom';
 import { Compass } from 'lucide-react';
 import { useI18n } from '../i18n/context';
 
 export function Footer() {
-  const { t, lang, toggleLang } = useI18n();
+  const { t } = useI18n();
 
   return (
     <footer className="mt-16 border-t border-[#EBEBEB] bg-[#F7F7F7]">
@@ -14,7 +15,7 @@ export function Footer() {
               <Compass className="h-4 w-4" />
             </div>
             <span className="font-editorial text-base font-semibold text-[#222222]">
-              ICH Trip · 非遗造物行
+              ICH Trip
             </span>
           </div>
           <p className="mt-2 text-xs text-[#717171]">{t.footerDesc}</p>
@@ -24,12 +25,7 @@ export function Footer() {
           <Link to="/" className="hover:underline">
             {t.navExplore}
           </Link>
-          <Link to="/host" className="hover:underline">
-            {t.navBecomeHost}
-          </Link>
-          <button type="button" onClick={toggleLang} className="hover:underline">
-            {lang === 'zh' ? 'English' : '简体中文'}
-          </button>
+          <ApplyButton />
           <span className="text-[#717171]">{t.footerRights}</span>
         </div>
       </div>

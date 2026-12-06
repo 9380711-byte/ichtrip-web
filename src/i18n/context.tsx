@@ -6,8 +6,6 @@ const CNY_TO_USD_RATE = 7.2;
 
 interface I18nContextValue {
   lang: Lang;
-  setLang: (l: Lang) => void;
-  toggleLang: () => void;
   currency: Currency;
   setCurrency: (c: Currency) => void;
   toggleCurrency: () => void;
@@ -20,25 +18,12 @@ interface I18nContextValue {
 const I18nContext = createContext<I18nContextValue | null>(null);
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(() => {
-    const saved = localStorage.getItem('ichtrip_lang');
-    return saved === 'en' ? 'en' : 'zh';
-  });
+  const lang = 'en';
 
   const [currency, setCurrencyState] = useState<Currency>(() => {
     const saved = localStorage.getItem('ichtrip_currency');
     return saved === 'USD' ? 'USD' : 'CNY';
   });
-
-  const setLang = useCallback((next: Lang) => {
-    setLangState(next);
-    localStorage.setItem('ichtrip_lang', next);
-    document.documentElement.lang = next === 'zh' ? 'zh-CN' : 'en';
-  }, []);
-
-  const toggleLang = useCallback(() => {
-    setLang(lang === 'zh' ? 'en' : 'zh');
-  }, [lang, setLang]);
 
   const setCurrency = useCallback((next: Currency) => {
     setCurrencyState(next);
@@ -65,13 +50,11 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     return `¥${Math.round(cnyAmount).toLocaleString('zh-CN')} (≈ $${usd} USD)`;
   }, []);
 
-  const pick = useCallback((zh: string, en: string) => (lang === 'zh' ? zh : en), [lang]);
+  const pick = useCallback((_zh: string, en: string) => en, []);
 
   const value = useMemo<I18nContextValue>(
     () => ({
       lang,
-      setLang,
-      toggleLang,
       currency,
       setCurrency,
       toggleCurrency,
@@ -80,7 +63,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
       formatBothPrices,
       pick,
     }),
-    [lang, setLang, toggleLang, currency, setCurrency, toggleCurrency, formatPrice, formatBothPrices, pick]
+    [lang, currency, setCurrency, toggleCurrency, formatPrice, formatBothPrices, pick]
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

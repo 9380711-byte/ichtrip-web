@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+
 import {
   Calendar,
   CheckCircle2,
@@ -507,12 +507,7 @@ export function BookingWidget({
                   >
                     {t.doneBtn}
                   </button>
-                  <Link
-                    to="/host"
-                    className="flex-1 rounded-xl border border-[#DDDDDD] py-3 text-center text-sm font-semibold text-[#222222] hover:bg-[#F7F7F7]"
-                  >
-                    {t.hostLinkBtn}
-                  </Link>
+
                 </div>
               </div>
             ) : (

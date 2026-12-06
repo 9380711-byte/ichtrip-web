@@ -131,7 +131,7 @@ export const dict = {
   en: {
     brandName: 'ICH Trip',
     brandTag: 'Intangible Heritage',
-    navBecomeHost: 'Host Studio',
+    navBecomeHost: 'Become a Host',
     navExplore: 'Explore',
     searchWhere: 'Where',
     searchWherePlaceholder: 'Jingxian, Jingdezhen, Yili…',

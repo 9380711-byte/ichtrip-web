@@ -998,14 +998,37 @@ export default {
           }
           const provided = request.headers.get('Authorization') || '';
           const encoder = new TextEncoder();
-          const expected = encoder.encode(`Bearer ${env.HOST_ADMIN_TOKEN}`);
-          const actual = encoder.encode(provided);
+          const expected = encoder.encode(`Bearer ${env.HOST_ADMIN_TOKEN.trim()}`);
+          const actual = encoder.encode(provided.trim().replace(/^Bearer\s+/, 'Bearer '));
           if (actual.length !== expected.length || !crypto.subtle.timingSafeEqual(actual, expected)) {
             return errorResponse('Invalid admin token', '管理员口令无效', 401);
           }
           if (pathname === '/api/host/session' && method === 'GET') {
             return jsonResponse({ ok: true });
           }
+        }
+        if (pathname === '/api/applications' && method === 'POST') {
+          const body = await request.json<Record<string, unknown>>().catch(() => null);
+          const fields = ['name', 'craft_title', 'city', 'contact', 'bio'].map(key =>
+            typeof body?.[key] === 'string' ? (body[key] as string).trim() : '');
+          if (fields.slice(0, 4).some(value => !value) || fields.some(value => value.length > 4000)) {
+            return jsonResponse({ error: 'Please check the required fields and keep each answer under 4,001 characters.' }, 400);
+          }
+          await env.DB.prepare('INSERT INTO host_applications (name, craft_title, city, contact, bio) VALUES (?, ?, ?, ?, ?)').bind(...fields).run();
+          return jsonResponse({ ok: true }, 201);
+        }
+        if (pathname === '/api/host/applications' && method === 'GET') {
+          const rows = await env.DB.prepare('SELECT * FROM host_applications ORDER BY id DESC').all();
+          return jsonResponse({ applications: rows.results });
+        }
+        const application = pathname.match(/^\/api\/host\/applications\/(\d+)$/);
+        if (application && method === 'PATCH') {
+          const body = await request.json<{status?: string}>().catch(() => null);
+          if (!body?.status || !['pending', 'approved', 'rejected'].includes(body.status)) {
+            return jsonResponse({ error: 'Invalid application status' }, 400);
+          }
+          const result = await env.DB.prepare('UPDATE host_applications SET status = ? WHERE id = ?').bind(body.status, application[1]).run();
+          return result.meta.changes ? jsonResponse({ ok: true }) : jsonResponse({ error: 'Application not found' }, 404);
         }
         if (method === 'GET' && pathname === '/api/health') {
           return jsonResponse({ ok: true, service: 'ichtrip-worker' });
