@@ -26,7 +26,7 @@ interface NavbarProps {
 }
 
 export function Navbar({ searchState, onSearch, compact = false }: NavbarProps) {
-  const { lang, currency, toggleCurrency, t } = useI18n();
+  const { lang, toggleLanguage, translate, currency, toggleCurrency, t } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -84,19 +84,19 @@ export function Navbar({ searchState, onSearch, compact = false }: NavbarProps) 
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-[#EBEBEB] bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
+        <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between gap-1 px-2 sm:gap-3 sm:px-6 lg:px-10">
           {/* Brand Logo */}
           <Link
             to="/"
             className="flex shrink-0 items-center gap-2.5 group focus:outline-none"
             aria-label="IchTrip home"
           >
-            <img src="/logo-horizontal.png" alt="IchTrip" width="548" height="144" className="h-9 w-auto" />
+            <img src="/logo-horizontal.png" alt="IchTrip" width="548" height="144" className="h-6 w-auto sm:h-9" />
           </Link>
 
           {/* Desktop Airbnb-style Search Pill */}
           {!compact && (
-            <div ref={pillRef} className="relative hidden md:block">
+            <div ref={pillRef} className="relative hidden lg:block">
               <div className="flex items-center rounded-full border border-[#DDDDDD] bg-white py-1.5 pl-4 pr-1.5 shadow-sm transition-shadow hover:shadow-md">
                 {/* Where */}
                 <button
@@ -191,11 +191,11 @@ export function Navbar({ searchState, onSearch, compact = false }: NavbarProps) 
                         )}
                       </div>
                       <div className="mb-2 text-xs font-medium text-[#717171]">
-                        {lang === 'zh' ? '热门非遗目的地' : 'Featured Heritage Destinations'}
+                        {lang === 'zh' ? '热门非遗目的地' : lang === 'ko' ? '추천 여행지' : 'Featured Heritage Destinations'}
                       </div>
                       <div className="flex flex-wrap gap-2">
                         {DESTINATIONS_QUICK.map((dest) => {
-                          const label = lang === 'zh' ? dest.zh : dest.en;
+                          const label = lang === 'zh' ? dest.zh : translate(dest.en);
                           const val = lang === 'zh' ? dest.zh : dest.en.split(',')[0];
                           return (
                             <button
@@ -259,7 +259,7 @@ export function Navbar({ searchState, onSearch, compact = false }: NavbarProps) 
                         <div>
                           <div className="text-sm font-semibold text-[#222222]">{t.searchGuests}</div>
                           <div className="text-xs text-[#717171]">
-                            {lang === 'zh' ? '筛选至少具备对应余位的工坊' : 'Filter sessions with available capacity'}
+                            {lang === 'zh' ? '筛选至少具备对应余位的工坊' : lang === 'ko' ? '예약 가능한 체험만 보기' : 'Filter sessions with available capacity'}
                           </div>
                         </div>
                         <div className="flex items-center gap-3">
@@ -305,7 +305,7 @@ export function Navbar({ searchState, onSearch, compact = false }: NavbarProps) 
           )}
 
           {/* Right Actions */}
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2.5">
             {hasFilters && !compact && (
               <button
                 type="button"
@@ -316,6 +316,11 @@ export function Navbar({ searchState, onSearch, compact = false }: NavbarProps) 
               </button>
             )}
 
+            {location.pathname !== '/host' && (
+              <button type="button" onClick={toggleLanguage} className="whitespace-nowrap rounded-full px-1 py-2 text-xs font-semibold hover:underline">
+                {lang === 'ko' ? 'English' : '한국어'}
+              </button>
+            )}
             <button
               type="button"
               onClick={toggleCurrency}
@@ -325,13 +330,13 @@ export function Navbar({ searchState, onSearch, compact = false }: NavbarProps) 
               {currency === 'CNY' ? '¥ CNY' : '$ USD'}
             </button>
 
-            {location.pathname === '/host' ? <Link to="/">{t.navExplore}</Link> : <ApplyButton />}
+            {location.pathname === '/host' ? <Link to="/">{t.navExplore}</Link> : <ApplyButton label={t.navBecomeHost} />}
           </div>
         </div>
 
         {/* Mobile Compact Search Bar */}
         {!compact && (
-          <div className="border-t border-[#F2F2F2] px-4 py-2.5 md:hidden">
+          <div className="border-t border-[#F2F2F2] px-4 py-2.5 lg:hidden">
             <button
               type="button"
               onClick={() => setMobileSearchOpen(true)}
@@ -340,7 +345,7 @@ export function Navbar({ searchState, onSearch, compact = false }: NavbarProps) 
               <Search className="h-4 w-4 shrink-0 text-[#A62C2B]" />
               <div className="min-w-0 flex-1">
                 <div className="truncate text-xs font-semibold text-[#222222]">
-                  {q || (lang === 'zh' ? '想去哪里体验非遗？' : 'Where do you want to craft?')}
+                  {q || (lang === 'zh' ? '想去哪里体验非遗？' : lang === 'ko' ? '어디에서 체험하고 싶으세요?' : 'Where do you want to craft?')}
                 </div>
                 <div className="truncate text-[11px] text-[#717171]">
                   {date || t.searchAnyDate} · {guests > 0 ? t.searchGuestsCount(guests) : t.searchAnyGuests}
@@ -356,7 +361,7 @@ export function Navbar({ searchState, onSearch, compact = false }: NavbarProps) 
         <div className="fixed inset-0 z-50 flex flex-col bg-white p-5">
           <div className="flex items-center justify-between border-b border-[#EBEBEB] pb-3">
             <span className="font-editorial text-lg font-semibold text-[#222222]">
-              {lang === 'zh' ? '搜索非遗造物体验' : 'Search Heritage Experiences'}
+              {lang === 'zh' ? '搜索非遗造物体验' : lang === 'ko' ? '무형문화유산 체험 검색' : 'Search Heritage Experiences'}
             </span>
             <button
               type="button"
@@ -389,7 +394,7 @@ export function Navbar({ searchState, onSearch, compact = false }: NavbarProps) 
                       onClick={() => setQ(val)}
                       className="rounded-full border border-[#EBEBEB] bg-[#F7F7F7] px-3 py-1.5 text-xs font-medium text-[#222222]"
                     >
-                      {lang === 'zh' ? dest.zh : dest.en}
+                      {lang === 'zh' ? dest.zh : translate(dest.en)}
                     </button>
                   );
                 })}

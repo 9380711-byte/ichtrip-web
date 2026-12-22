@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from 'react';
+import { useI18n } from '../i18n/context';
 import { ApplyButton } from './ApplyButton';
 
 const information = {
@@ -19,6 +20,7 @@ const groups = [
 const itemStyle = 'rounded-sm py-1 text-left text-sm text-stone-700 hover:text-[#9E2A2B] hover:underline underline-offset-4 focus-visible:outline-[#9E2A2B]';
 
 export function Footer() {
+  const { translate } = useI18n();
   const dialog = useRef<HTMLDialogElement>(null);
   const headingId = useId();
   const [topic, setTopic] = useState<keyof typeof information>('How It Works');
@@ -28,18 +30,18 @@ export function Footer() {
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
         <nav aria-label="Footer" className="grid gap-7 py-10 sm:grid-cols-3 sm:py-12">
           {groups.map(group => (
-            <section key={group.title}>
-              <h2 className="font-editorial text-xl font-semibold">{group.title}</h2>
+            <section key={translate(group.title)}>
+              <h2 className="font-editorial text-xl font-semibold">{translate(group.title)}</h2>
               <ul className="mt-3 space-y-1">
                 {group.items.map(item => (
-                  <li key={item}>
+                  <li key={translate(item)}>
                     {item === 'Apply as a Master Host' ? (
-                      <ApplyButton label={item} className={itemStyle} />
+                      <ApplyButton label={translate(item)} className={itemStyle} />
                     ) : (
                       <button type="button" aria-haspopup="dialog" className={itemStyle} onClick={() => {
                         setTopic(item);
                         dialog.current?.showModal();
-                      }}>{item}</button>
+                      }}>{translate(item)}</button>
                     )}
                   </li>
                 ))}
@@ -54,8 +56,8 @@ export function Footer() {
       </div>
       <dialog ref={dialog} aria-labelledby={headingId}
         className="fixed inset-0 m-auto max-h-[85dvh] w-[min(92vw,28rem)] rounded-2xl bg-[#FAF8F5] p-6 text-[#1C1917] shadow-xl backdrop:bg-black/40">
-        <h2 id={headingId} className="font-editorial text-2xl">{topic}</h2>
-        <p className="my-5 text-sm leading-relaxed">{information[topic]}</p>
+        <h2 id={headingId} className="font-editorial text-2xl">{translate(topic)}</h2>
+        <p className="my-5 text-sm leading-relaxed">{translate(information[topic])}</p>
         {topic === 'Contact Concierge' && (
           <p className="mb-5">
             <a href="mailto:hello@ichtrip.com" className="font-medium text-[#9E2A2B] underline underline-offset-4">
@@ -64,7 +66,7 @@ export function Footer() {
           </p>
         )}
         <form method="dialog">
-          <button className="rounded-full bg-[#9E2A2B] px-5 py-2 text-sm font-medium text-white">Close</button>
+          <button className="rounded-full bg-[#9E2A2B] px-5 py-2 text-sm font-medium text-white">{translate('Close')}</button>
         </form>
       </dialog>
     </footer>

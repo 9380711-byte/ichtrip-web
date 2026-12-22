@@ -29,7 +29,7 @@ export function HeroBanner() {
               {t.heroEyebrow}
             </span>
             <span className="hidden rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs text-white/85 backdrop-blur-sm sm:inline-flex">
-              {lang === 'zh' ? '6 大非遗秘境 · 限量小团预约' : '6 Living Craft Regions · Small-Group'}
+              {lang === 'zh' ? '6 大非遗秘境 · 限量小团预约' : lang === 'ko' ? '6개 지역 · 소규모 체험' : '6 Living Craft Regions · Small-Group'}
             </span>
           </div>
 

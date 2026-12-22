@@ -1,4 +1,4 @@
-export type Lang = 'zh' | 'en';
+export type Lang = 'zh' | 'en' | 'ko';
 export type Currency = 'CNY' | 'USD';
 
 export type CategoryKey = string;

@@ -1,15 +1,21 @@
+import { korean } from './ko';
+import words from './ko-content.json';
 import React, { createContext, useContext, useState, useMemo, useCallback } from 'react';
 import type { Currency, Lang } from '../types';
 import { dict } from './translations';
 
+const vocabulary: Record<string, string> = words;
+const ko = { ...dict.en, ...korean };
 const CNY_TO_USD_RATE = 7.2;
 
 interface I18nContextValue {
   lang: Lang;
+  toggleLanguage: () => void;
+  translate: (text: string) => string;
   currency: Currency;
   setCurrency: (c: Currency) => void;
   toggleCurrency: () => void;
-  t: (typeof dict)['zh'] | (typeof dict)['en'];
+  t: typeof ko | (typeof dict)['en'];
   formatPrice: (cnyAmount: number) => string;
   formatBothPrices: (cnyAmount: number) => string;
   pick: (zh: string, en: string) => string;
@@ -18,7 +24,16 @@ interface I18nContextValue {
 const I18nContext = createContext<I18nContextValue | null>(null);
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const lang = 'en';
+  const [lang, setLang] = useState<'en' | 'ko'>(() =>
+    localStorage.getItem('ichtrip_lang') === 'ko' ? 'ko' : 'en');
+  const toggleLanguage = useCallback(() => setLang(current => current === 'ko' ? 'en' : 'ko'), []);
+  React.useEffect(() => {
+    localStorage.setItem('ichtrip_lang', lang);
+    document.documentElement.lang = lang;
+    document.title = lang === 'ko' ? 'IchTrip | 중국 무형문화유산 체험' : 'IchTrip | Chinese Intangible Cultural Heritage Experiences';
+  }, [lang]);
+  const translate = useCallback((text: string) =>
+    lang === 'ko' && Object.prototype.hasOwnProperty.call(vocabulary, text) ? vocabulary[text] : text, [lang]);
 
   const [currency, setCurrencyState] = useState<Currency>(() => {
     const saved = localStorage.getItem('ichtrip_currency');
@@ -50,7 +65,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     return `¥${Math.round(cnyAmount).toLocaleString('zh-CN')} (≈ $${usd} USD)`;
   }, []);
 
-  const pick = useCallback((_zh: string, en: string) => en, []);
+  const pick = useCallback((_zh: string, en: string) => translate(en), [translate]);
 
   const value = useMemo<I18nContextValue>(
     () => ({
@@ -58,12 +73,13 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
       currency,
       setCurrency,
       toggleCurrency,
-      t: dict[lang],
+      t: lang === 'ko' ? ko : dict.en,
+      toggleLanguage, translate,
       formatPrice,
       formatBothPrices,
       pick,
     }),
-    [lang, currency, setCurrency, toggleCurrency, formatPrice, formatBothPrices, pick]
+    [lang, translate, toggleLanguage, currency, setCurrency, toggleCurrency, formatPrice, formatBothPrices, pick]
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

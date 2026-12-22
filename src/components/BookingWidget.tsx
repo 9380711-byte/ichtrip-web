@@ -20,12 +20,12 @@ interface BookingWidgetProps {
   onBookingCreated: (updatedSlot: ExperienceSlot) => void;
 }
 
-function formatShortDate(dateStr: string, lang: 'zh' | 'en') {
+function formatShortDate(dateStr: string, lang: 'zh' | 'en' | 'ko') {
   const [y, m, d] = dateStr.split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d));
   const weekdaysZh = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
   const weekdaysEn = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const wd = lang === 'zh' ? weekdaysZh[dt.getUTCDay()] : weekdaysEn[dt.getUTCDay()];
+  const wd = lang === 'ko' ? '일월화수목금토'[dt.getUTCDay()] : lang === 'zh' ? weekdaysZh[dt.getUTCDay()] : weekdaysEn[dt.getUTCDay()];
   return {
     wd,
     md: `${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}`,
@@ -148,7 +148,7 @@ export function BookingWidget({
       setSpecialRequests('');
     } catch (err) {
       const e2 = err as Error & { errorEn?: string };
-      setSubmitError(lang === 'zh' ? e2.message : e2.errorEn || e2.message);
+      setSubmitError(lang === 'ko' ? '예약을 완료하지 못했습니다. 입력 내용과 잔여 좌석을 확인해 주세요.' : lang === 'zh' ? e2.message : e2.errorEn || e2.message);
     } finally {
       setSubmitting(false);
     }
@@ -471,19 +471,19 @@ export function BookingWidget({
                     </span>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <span className="text-[#717171]">{lang === 'zh' ? '体验项目' : 'Experience'}</span>
+                    <span className="text-[#717171]">{lang === 'zh' ? '体验项目' : lang === 'ko' ? '체험' : 'Experience'}</span>
                     <span className="text-right font-medium text-[#222222]">
                       {pick(experience.title_zh, experience.title_en)}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#717171]">{lang === 'zh' ? '场次时间' : 'Session'}</span>
+                    <span className="text-[#717171]">{lang === 'zh' ? '场次时间' : lang === 'ko' ? '일시' : 'Session'}</span>
                     <span className="font-medium text-[#222222]">
                       {selectedDate} · {selectedSlot?.start_time} - {selectedSlot?.end_time}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#717171]">{lang === 'zh' ? '体验人数' : 'Guests'}</span>
+                    <span className="text-[#717171]">{lang === 'zh' ? '体验人数' : lang === 'ko' ? '인원' : 'Guests'}</span>
                     <span className="font-medium text-[#222222]">
                       {confirmedBooking.total_guests} ({confirmedBooking.adults}{' '}
                       {t.adultsLabel}
@@ -532,7 +532,7 @@ export function BookingWidget({
                   <div className="font-semibold">{pick(experience.title_zh, experience.title_en)}</div>
                   <div className="mt-1 text-[#717171]">
                     {selectedDate} · {selectedSlot?.start_time} - {selectedSlot?.end_time} ·{' '}
-                    {totalGuests} {lang === 'zh' ? '人' : 'guest(s)'} ·{' '}
+                    {totalGuests} {lang === 'zh' ? '人' : lang === 'ko' ? '명' : 'guest(s)'} ·{' '}
                     <span className="font-semibold text-[#A62C2B]">
                       {formatBothPrices(grandTotalCny)}
                     </span>

@@ -14,6 +14,15 @@ export function getVerificationBadgeInfo(
 } {
   const verified = Boolean(exp.is_verified);
 
+  if (lang === 'ko') {
+    if (!verified) return { label: '인증 심사 중', shortLabel: '심사 중', variant: 'pending' };
+    if (exp.host_auth_type === 'local_artisan') {
+      return { label: '지역 장인 · 공방 인증 완료', shortLabel: '인증 공방', variant: 'artisan' };
+    }
+    const level = { national: '국가급', provincial: '성급', municipal: '시급', none: '공식' }[exp.heritage_level];
+    return { label: level + ' 무형문화유산 전승자 · 인증 완료', shortLabel: level + ' 전승자', variant: 'official' };
+  }
+
   if (!verified) {
     return {
       label: lang === 'zh' ? '非遗资质审核中' : 'Verification Pending',

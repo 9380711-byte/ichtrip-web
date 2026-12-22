@@ -6,6 +6,7 @@ import { HeroBanner } from '../components/HeroBanner';
 import { CategoryBar } from '../components/CategoryBar';
 import { ExperienceCard } from '../components/ExperienceCard';
 import { Footer } from '../components/Footer';
+import { destinations } from '../i18n/ko';
 import { useI18n } from '../i18n/context';
 import { DEFAULT_CATEGORIES } from '../i18n/translations';
 import { fetchCategories, fetchExperiences, getSavedWishlist, toggleWishlistId } from '../lib/api';
@@ -53,7 +54,7 @@ export function HomePage() {
 
     fetchExperiences({
       category,
-      q: searchState.q,
+      q: Object.hasOwn(destinations, searchState.q) ? destinations[searchState.q] : searchState.q,
       date: searchState.date,
       guests: searchState.guests,
     })
@@ -119,7 +120,7 @@ export function HomePage() {
               {loading
                 ? lang === 'zh'
                   ? '正在加载非遗工坊排期…'
-                  : 'Loading living heritage studios…'
+                  : lang === 'ko' ? '체험을 불러오는 중…' : 'Loading living heritage studios…'
                 : t.sectionCount(experiences.length)}
             </p>
           </div>

@@ -96,7 +96,7 @@ export function ExperienceDetailPage() {
         <Navbar />
         <div className="mx-auto max-w-xl px-4 py-20 text-center">
           <h1 className="font-editorial text-2xl font-semibold text-[#222222]">
-            {lang === 'zh' ? '未找到该非遗体验' : 'Experience not found'}
+            {lang === 'zh' ? '未找到该非遗体验' : lang === 'ko' ? '체험을 찾을 수 없습니다' : 'Experience not found'}
           </h1>
           <Link
             to="/"
@@ -140,10 +140,10 @@ export function ExperienceDetailPage() {
             {isSaved
               ? lang === 'zh'
                 ? '已收藏'
-                : 'Saved'
+                : lang === 'ko' ? '저장됨' : 'Saved'
               : lang === 'zh'
                 ? '收藏心愿单'
-                : 'Save'}
+                : lang === 'ko' ? '저장' : 'Save'}
           </button>
         </div>
 
@@ -256,7 +256,7 @@ export function ExperienceDetailPage() {
                     </span>
                     {experience.heritage_project_name && !/\p{Script=Han}/u.test(experience.heritage_project_name) && (
                       <span>
-                        · {lang === 'zh' ? '非遗项目：' : 'Project: '}
+                        · {lang === 'zh' ? '非遗项目：' : lang === 'ko' ? '종목: ' : 'Project: '}
                         {experience.heritage_project_name}
                       </span>
                     )}

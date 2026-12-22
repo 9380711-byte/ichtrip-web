@@ -10,7 +10,7 @@ interface CategoryBarProps {
 }
 
 export function CategoryBar({ categories, selected, onSelect }: CategoryBarProps) {
-  const { lang } = useI18n();
+  const { lang, translate } = useI18n();
 
   const items = [
     {
@@ -46,7 +46,7 @@ export function CategoryBar({ categories, selected, onSelect }: CategoryBarProps
                   strokeWidth={isActive ? 2.1 : 1.7}
                 />
                 <span className="whitespace-nowrap text-xs font-medium">
-                  {lang === 'zh' ? item.name_zh : item.name_en}
+                  {lang === 'zh' ? item.name_zh : translate(item.name_en)}
                 </span>
                 {isActive && (
                   <span className="absolute bottom-0 left-0 right-0 h-[2px] rounded-full bg-[#222222]" />
